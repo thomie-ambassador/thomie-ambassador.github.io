@@ -4,6 +4,294 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<title>THOME Global Ambassador — Submit</title>
+<!--
+  GitHub Pages 참가자 화면 (v2, 2026-12-10)
+  v2: 맨 위 제목 THOME Global Ambassador · 링크 2개(플랫폼 2곳) 이상이어야 제출 · 업로드 날짜 대신 주차 선택
+      · 이름 · 전화 뒷자리는 이 기기에 기억 · 해시태그 체크 문구 #THOMIE #THOME_ambassador (@thome_global 선택)
+      · My Content에 주차별 미션 완료 표 (미션 · 자율 O/X, 지난 주 미완료는 빨간색)
+      · My Content는 이 기기에서 본인 확인(제출 성공)된 사람만 보임 · All Content(다른 참가자 영상 · 조회수)는 그대로
+  v1 (2026-12-09) — 앱스 스크립트 Member.html v10을 옮긴 것
+  위치: thomie-ambassador.github.io 저장소의 submit/index.html → 주소 thomie-ambassador.github.io/submit/
+  데이터는 앱스 스크립트 MemberApi.gs(doPost)로 주고받음. 시트 · 검사 · 잠금은 기존 그대로.
+  앱스 스크립트 배포 주소가 바뀌면 아래 API 한 줄만 고치면 됨.
+-->
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2330;--sub:#6b7280;--line:#e5e7eb;--acc:#2f3a4a;--hl:#fff1a8;--ok:#2e9d5b;--okbg:#e7f6ec;--err:#d64545;--errbg:#fdecec;--warn:#9a6700;--warnbg:#fff4d6;--me:#eef3ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171c;--card:#1d2128;--ink:#e8eaed;--sub:#9aa1ab;--line:#2c313a;--acc:#c9d1dc;--hl:#5a4d10;--okbg:#1c3326;--errbg:#3a1f22;--warn:#e2b84d;--warnbg:#3a3014;--me:#1f2a3d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:14px}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:20px;margin:0 0 4px}
+.meta{color:var(--sub);font-size:12px;margin-bottom:16px}
+.tabs{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:999px;cursor:pointer;font-size:13px}
+.tab.on{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
+label{display:block;font-size:12px;color:var(--sub);margin:12px 0 4px}
+label:first-child{margin-top:0}
+input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:16px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:6px 0;color:var(--ink)}
+.chk input{width:auto;margin-top:2px}
+button.go{margin-top:16px;width:100%;padding:12px;border:0;border-radius:8px;background:var(--acc);color:var(--bg);font-size:15px;font-weight:700;cursor:pointer}
+button.go:disabled{opacity:.5}
+.msg{margin-top:12px;padding:10px 12px;border-radius:8px;font-size:13px}
+.msg.ok{background:var(--okbg);color:var(--ok)}.msg.err{background:var(--errbg);color:var(--err)}.msg.warn{background:var(--warnbg);color:var(--warn)}
+.hl{background:var(--hl);padding:2px 4px;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.st{background:var(--bg);border-radius:10px;padding:10px;text-align:center}
+.st b{display:block;font-size:20px}.st span{font-size:11px;color:var(--sub)}
+table{width:100%;border-collapse:collapse}
+th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}
+th{color:var(--sub);font-weight:600;font-size:12px}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.me td{background:var(--me)}
+a{color:inherit}
+.pill{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:1px 7px;color:var(--sub)}
+.row2{display:flex;gap:6px;margin-bottom:10px}
+.row2 select{width:auto}
+.note{font-size:12px;color:var(--sub);margin-top:8px}
+.guide{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.6;margin:14px 0 4px}
+.guide b{color:var(--ink)}
+.links{border:1px solid var(--line);border-radius:10px;padding:4px 12px 12px;margin-top:6px}
+.links label{margin-top:10px}
+.lcount{font-size:12px;margin-top:8px;padding:6px 10px;border-radius:8px}
+.lcount.zero{color:var(--sub);background:var(--bg)}
+.lcount.one{color:var(--warn);background:var(--warnbg)}
+.lcount.two{color:var(--ok);background:var(--okbg)}
+.types{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.types label{margin:0;display:block;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;color:var(--ink);font-size:13px;line-height:1.4;background:var(--bg)}
+.types label b{display:block;font-size:14px}
+.types label span{font-size:11.5px;color:var(--sub)}
+.types input{display:none}
+.types label.on{border-color:var(--acc);outline:1px solid var(--acc);background:var(--card)}
+.loading{display:flex;align-items:center;gap:10px;color:var(--sub);font-size:13px}
+.spin{width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+button.retry{margin-top:10px;padding:9px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer;font-size:13px}
+.wk{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:4px}
+.wtab td,.wtab th{text-align:center}.wtab td:first-child,.wtab th:first-child{text-align:left}
+.wtab .y{color:var(--ok);font-weight:800}.wtab .x{color:var(--err);font-weight:800}.wtab .d{color:var(--sub)}
+.wtab tr.miss td{background:var(--errbg)}.wtab tr.done td{background:var(--okbg)}
+.badge{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px}
+.badge.done{background:var(--okbg);color:var(--ok)}.badge.miss{background:var(--errbg);color:var(--err)}.badge.now{background:var(--warnbg);color:var(--warn)}.badge.soon{color:var(--sub);border:1px solid var(--line)}
+.saved{font-size:12px;color:var(--sub);margin-top:6px}.saved a{cursor:pointer;text-decoration:underline}
+@media (max-width:560px){.stats{grid-template-columns:repeat(3,1fr)}.hide-m{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>THOME Global Ambassador</h1>
+  <div class="meta" id="meta">Loading…</div>
+  <div class="tabs" id="tabs"></div>
+  <div id="view"><div class="box"><div class="loading"><div class="spin"></div>Loading your ambassador board…</div></div></div>
+</div>
+<script>
+// 앱스 스크립트 원래 배포 주소 (AKfycbzt…). 「새 배포」를 만들면 바뀌니, 바뀌면 여기만 고치기
+var API='https://script.google.com/macros/s/AKfycbztYSn6ilQgMiiXK8Xjzet1WxekeRoFG_baOSvPsqgvtRk9DmmvJTTEkFDkF9G7cSR6/exec';
+var TIMEOUT_MS=45000;
+// v2: 시즌 1주차 첫날(월)과 주차 수. 주차 · 미션 완료 표 계산에만 씀
+var START='2026-12-21',WEEKS=12,NEED_PF=2;
+// v2: 제출 전 체크 문구 (서버 CHECKLIST 1개와 개수만 맞추면 됨)
+var CHECK_TEXT='I added #THOMIE #THOME_ambassador in the caption (tagging @thome_global is optional)';
+var MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+var TYPES=[['Mission','Weekly mission','The video for this week\'s guideline'],['Free','Free content','Your own idea']];
+var PF=[['TikTok','TikTok link','https://www.tiktok.com/@you/video/...'],
+        ['Instagram','Instagram Reels link','https://www.instagram.com/reel/...'],
+        ['YouTube','YouTube Shorts link','https://www.youtube.com/shorts/...']];
+var S={d:null,tab:'Submit',me:'',p4:'',feedPf:'All',feedSort:'Latest',msg:null,draft:null,busy:false,editMe:false};
+try{S.me=localStorage.getItem('amb_me')||'';S.p4=localStorage.getItem('amb_p4')||''}catch(e){}
+
+// 앱스 스크립트 호출. text/plain으로 보내야 브라우저 사전 확인(CORS preflight) 없이 통과함
+function api(action,payload){
+  var ctl=typeof AbortController!=='undefined'?new AbortController():null;
+  var timer=ctl?setTimeout(function(){ctl.abort()},TIMEOUT_MS):null;
+  return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({action:action,payload:payload||null}),redirect:'follow',signal:ctl?ctl.signal:undefined})
+    .then(function(r){
+      if(!r.ok)throw new Error('The server did not respond ('+r.status+'). Please try again.');
+      return r.text();
+    })
+    .then(function(t){
+      var j;try{j=JSON.parse(t)}catch(e){throw new Error('The server is not ready. Please try again in a minute.')}
+      if(!j.ok)throw new Error(j.error||'Something went wrong. Please try again.');
+      return j.data;
+    })
+    .catch(function(e){
+      if(e&&e.name==='AbortError')throw new Error('This is taking too long. Please check your connection and try again.');
+      if(e instanceof TypeError)throw new Error('Could not connect. Please check your connection and try again.');
+      throw e;
+    })
+    .finally(function(){if(timer)clearTimeout(timer)});
+}
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function fmt(n){return (n||0).toLocaleString('en-US')}
+function dd(s){return new Date(s+'T00:00:00')}
+function ago(s){return Math.round((dd(S.d.today)-dd(s))/864e5)}
+function nameOf(id){var m=S.d.members.filter(function(x){return x[0]===id})[0];return m?m[1]:id}
+function setMe(id){S.me=id;try{localStorage.setItem('amb_me',id)}catch(e){}}
+function setP4(v){S.p4=v;try{localStorage.setItem('amb_p4',v)}catch(e){}}
+// v2: 주차 계산 (서울 날짜 문자열 기준)
+function dayN(s){var m=String(s||'').match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);return m?Math.round(Date.UTC(+m[1],+m[2]-1,+m[3])/864e5):null}
+function weekOf(s){var d=dayN(s),st=dayN(START);if(d===null)return 0;return Math.floor((d-st)/7)+1}
+function ymd(n){var t=new Date(n*864e5);return t.getUTCFullYear()+'-'+('0'+(t.getUTCMonth()+1)).slice(-2)+'-'+('0'+t.getUTCDate()).slice(-2)}
+function wRange(w){var a=dayN(START)+(w-1)*7,b=a+6,da=new Date(a*864e5),db=new Date(b*864e5);return MO[da.getUTCMonth()]+' '+da.getUTCDate()+' – '+MO[db.getUTCMonth()]+' '+db.getUTCDate()}
+function curWeek(){var w=weekOf(S.d.today);return Math.max(1,Math.min(WEEKS,w))}
+// 그 주에 올렸다고 보낼 날짜: 지금 주차면 오늘, 아니면 그 주 월요일
+function dateFor(w){var a=dayN(START)+(w-1)*7,t=dayN(S.d.today);return (t>=a&&t<=a+6)?S.d.today:ymd(a)}
+// 주차별 미션 · 자율 (인정 영상 = 2개 플랫폼 이상)
+function weekStatus(id){
+  var mine=S.d.ups.filter(function(x){return x[0]===id&&Number(x[5])===1}),out=[];
+  for(var w=1;w<=WEEKS;w++){
+    var v=mine.filter(function(x){return weekOf(x[3])===w});
+    var m=v.filter(function(x){return x[6]==='Mission'}).length,t=v.length;
+    var mis=m>=1,fr=(t-Math.min(m,1))>=1;
+    out.push({w:w,mission:mis,free:fr,done:mis&&fr});
+  }
+  return out;
+}
+function safeUrl(u){u=String(u||'');return /^https?:\/\//i.test(u)?u:'#'}
+// 영상 수 = 「인정」 칸이 있는 줄 수 (같이 낸 링크 묶음의 첫 줄에만 1 또는 0이 들어감)
+function videoCount(list){return list.filter(function(x){return x[5]!==''&&x[5]!=null}).length}
+function board(){
+  return S.d.members.map(function(m){
+    var u=S.d.ups.filter(function(x){return x[0]===m[0]});
+    return{id:m[0],name:m[1],cnt:videoCount(u),tot:u.reduce(function(s,x){return s+x[4]},0),
+      v7:u.filter(function(x){return ago(x[3])<7}).reduce(function(s,x){return s+x[4]},0)};
+  }).sort(function(a,b){return b.v7-a.v7||b.tot-a.tot});
+}
+function memberOpts(sel){return '<option value="">Select your name</option>'+S.d.members.map(function(m){return '<option value="'+esc(m[0])+'"'+(m[0]===sel?' selected':'')+'>'+esc(m[1])+'</option>'}).join('')}
+function linkCountHtml(n){
+  if(!n)return '<div class="lcount zero" id="lcount">0 / 2 links · add at least 2 platforms to submit.</div>';
+  if(n===1)return '<div class="lcount one" id="lcount">1 / 2 links · add one more platform to submit.</div>';
+  return '<div class="lcount two" id="lcount">'+n+' platforms · ready to submit.</div>';
+}
+function filledLinks(){return PF.filter(function(p){var el=document.getElementById('f_'+p[0]);return el&&el.value.trim()}).length}
+
+function render(){
+  var D=S.d;
+  document.getElementById('meta').textContent='As of '+D.today+' · '+D.members.length+' ambassadors · Views update every hour';
+  document.getElementById('tabs').innerHTML=['Submit','My Content','All Content'].map(function(t){return '<button class="tab'+(S.tab===t?' on':'')+'" data-t="'+t+'">'+t+'</button>'}).join('');
+  var v=document.getElementById('view'),h='';
+  if(S.tab==='Submit'){
+    var cw=curWeek(),dr=S.draft||{links:{},week:cw,checks:[],phone4:S.p4,type:''},n=0;
+    PF.forEach(function(p){if(String(dr.links[p[0]]||'').trim())n++});
+    var known=S.me&&S.p4&&!S.editMe&&S.d.members.some(function(m){return m[0]===S.me});
+    h='<div class="box">'+
+      (known?'<label>Submitting as</label><div style="font-size:16px;font-weight:700">'+esc(nameOf(S.me))+'</div><div class="saved">Saved on this device · <a id="f_change">Not you? Change</a></div>'
+        :'<label>Name</label><select id="f_id">'+memberOpts(S.me)+'</select>'+
+         '<label>Last 4 digits of your phone number (asked once on this device)</label><input id="f_p4" inputmode="numeric" maxlength="4" placeholder="1234" value="'+esc(dr.phone4||'')+'">')+
+      '<label>This video is</label><div class="types">'+TYPES.map(function(t){return '<label class="'+(dr.type===t[0]?'on':'')+'"><input type="radio" name="f_type" value="'+t[0]+'"'+(dr.type===t[0]?' checked':'')+'><b>'+t[1]+'</b><span>'+t[2]+'</span></label>'}).join('')+'</div>'+
+      '<label>Week</label><select id="f_week">'+(function(){var o='';for(var w=1;w<=cw;w++)o+='<option value="'+w+'"'+(w===+dr.week?' selected':'')+'>Week '+w+' · '+wRange(w)+'</option>';return o})()+'</select>'+
+      '<div class="guide"><b>Paste links from at least 2 platforms.</b> Same video, different platforms. Leave the third box empty if you didn\'t post there.</div>'+
+      '<div class="links">'+PF.map(function(p){return '<label for="f_'+p[0]+'">'+p[1]+'</label><input id="f_'+p[0]+'" class="f_link" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="'+p[2]+'" value="'+esc(dr.links[p[0]]||'')+'">'}).join('')+
+      linkCountHtml(n)+'</div>'+
+      '<label class="chk" style="margin-top:14px"><input type="checkbox" class="f_chk" value="0"'+(dr.checks.indexOf(0)>-1?' checked':'')+'>'+esc(CHECK_TEXT)+'</label>'+
+      '<button class="go" id="f_go"'+(S.busy||n<NEED_PF?' disabled':'')+'>'+(S.busy?'Submitting…':'Submit')+'</button>'+
+      (S.msg?'<div class="msg '+S.msg[0]+'">'+esc(S.msg[1])+'</div>':'')+'</div>';
+  }else if(S.tab==='My Content'){
+    // v2: 본인 확인(전화 뒷자리)을 거쳐 이 기기에 저장된 사람만 볼 수 있음. 다른 이름은 고를 수 없음
+    var ok=S.me&&S.p4&&S.d.members.some(function(m){return m[0]===S.me});
+    h='<div class="box">'+(ok?'<label>Name</label><div style="font-size:16px;font-weight:700">'+esc(nameOf(S.me))+'</div>'
+      :'<div class="note" style="margin:0">Submit your first video on this device, and your content and weekly mission status will show up here.</div>');
+    var me=ok&&board().filter(function(r){return r.id===S.me})[0];
+    if(me){
+      var mine=D.ups.filter(function(x){return x[0]===S.me}).sort(function(a,b){return a[3]<b[3]?1:-1});
+      var best=mine.slice().sort(function(a,b){return b[4]-a[4]})[0];
+      h+='<div class="stats"><div class="st"><b>'+fmt(me.v7)+'</b><span>Views (last 7 days)</span></div><div class="st"><b>'+fmt(me.tot)+'</b><span>Total views</span></div><div class="st"><b>'+me.cnt+'</b><span>Videos submitted</span></div></div>';
+      if(best)h+='<div class="note"><span class="hl">Best video: '+fmt(best[4])+' views</span> — '+esc(best[3])+' '+esc(best[1])+'</div>';
+      var cw2=weekOf(D.today);
+      h+='</div><div class="box"><label style="margin-top:0">Weekly missions</label><table class="wtab"><tr><th>Week</th><th>Mission</th><th>Free</th><th>Status</th></tr>'+
+        weekStatus(S.me).map(function(r){
+          var past=r.w<cw2,now=r.w===cw2,fut=r.w>cw2;
+          var cls=r.done?'done':(past?'miss':'');
+          var st=r.done?'<span class="badge done">Done</span>':past?'<span class="badge miss">Missed</span>':now?'<span class="badge now">This week</span>':'<span class="badge soon">Upcoming</span>';
+          var mk=function(ok){return ok?'<span class="y">O</span>':(fut?'<span class="d">-</span>':'<span class="x">X</span>')};
+          return '<tr class="'+cls+'"><td>Week '+r.w+'<div class="note" style="margin:0">'+wRange(r.w)+'</div></td><td>'+mk(r.mission)+'</td><td>'+mk(r.free)+'</td><td>'+st+'</td></tr>';
+        }).join('')+'</table><div class="note">Only videos posted on 2 or more platforms count.</div>';
+      h+='</div><div class="box"><table><tr><th>Date</th><th>Type</th><th>Platform</th><th class="n">Views</th><th>Link</th></tr>'+
+        (mine.length?mine.map(function(x){return '<tr><td>'+esc(x[3])+'</td><td>'+(x[6]==='Mission'?'Mission':x[6]==='Free'?'Free':'-')+'</td><td><span class="pill">'+esc(x[1])+'</span></td><td class="n">'+fmt(x[4])+'</td><td><a href="'+esc(safeUrl(x[2]))+'" target="_blank" rel="noopener">View</a></td></tr>'}).join(''):'<tr><td colspan="5">No videos submitted yet.</td></tr>')+'</table>';
+    }
+    h+='</div>';
+  }else if(S.tab==='All Content'){
+    var list=D.ups.filter(function(x){return S.feedPf==='All'||x[1]===S.feedPf});
+    list=list.slice().sort(S.feedSort==='Latest'?function(a,b){return a[3]<b[3]?1:-1}:function(a,b){return b[4]-a[4]}).slice(0,100);
+    h='<div class="row2"><select id="fd_pf">'+['All','TikTok','Instagram','YouTube'].map(function(p){return '<option'+(p===S.feedPf?' selected':'')+'>'+p+'</option>'}).join('')+'</select>'+
+      '<select id="fd_sort">'+['Latest','Most viewed'].map(function(p){return '<option'+(p===S.feedSort?' selected':'')+'>'+p+'</option>'}).join('')+'</select></div>'+
+      '<div class="box"><table><tr><th>Date</th><th>Name</th><th class="hide-m">Platform</th><th class="n">Views</th><th>Link</th></tr>'+
+      (list.length?list.map(function(x){return '<tr'+(x[0]===S.me?' class="me"':'')+'><td>'+esc(x[3])+'</td><td>'+esc(nameOf(x[0]))+'</td><td class="hide-m"><span class="pill">'+esc(x[1])+'</span></td><td class="n">'+fmt(x[4])+'</td><td><a href="'+esc(safeUrl(x[2]))+'" target="_blank" rel="noopener">View</a></td></tr>'}).join(''):'<tr><td colspan="5">No videos yet.</td></tr>')+
+      '</table><div class="note">Showing up to 100 links</div></div>';
+  }
+  v.innerHTML=h;
+}
+
+function submit(){
+  if(S.busy)return;
+  var links={};PF.forEach(function(p){links[p[0]]=document.getElementById('f_'+p[0]).value.trim()});
+  var tp=document.querySelector('input[name="f_type"]:checked');
+  var idEl=document.getElementById('f_id'),p4El=document.getElementById('f_p4');
+  var id=idEl?idEl.value:S.me,p4=p4El?p4El.value.trim():S.p4;
+  var wk=+document.getElementById('f_week').value||curWeek();
+  var f={id:id,phone4:p4,links:links,date:dateFor(wk),type:tp?tp.value:'',
+    checks:[].slice.call(document.querySelectorAll('.f_chk:checked')).map(function(c){return +c.value})};
+  S.draft={links:links,week:wk,checks:f.checks,phone4:p4,type:f.type};
+  var fail=function(e){S.busy=false;S.msg=['err',e.message||String(e)];render()};
+  if(!f.id)return fail(new Error('Please select your name.'));
+  if(!/^\d{4}$/.test(f.phone4))return fail(new Error('Please enter the last 4 digits of your phone number.'));
+  if(!f.type)return fail(new Error('Please choose whether this video is your weekly mission or free content.'));
+  if(PF.filter(function(p){return links[p[0]]}).length<NEED_PF)return fail(new Error('Please paste links from at least 2 platforms.'));
+  if(!f.checks.length)return fail(new Error('Please check the hashtag box before submitting.'));
+  S.busy=true;S.msg=null;render();
+  api('submit',f).then(function(r){
+    setMe(f.id);setP4(f.phone4);S.editMe=false;
+    var pfs=(r.platforms||[r.platform]).join(' · ')+(r.type?' · '+(r.type==='Mission'?'Weekly mission':'Free content'):'');
+    S.msg=['ok','Submitted ('+pfs+', Week '+wk+'). You\'re done!'];
+    S.draft=null;
+    return api('member').then(function(d){S.d=d}).catch(function(){});
+  }).then(function(){if(S.busy){S.busy=false;render()}},function(e){
+    // 전화 뒷자리가 틀리면 저장된 값을 지우고 다시 입력받음
+    if(/phone/i.test(e.message||'')){setP4('');S.editMe=true}
+    fail(e);
+  });
+}
+
+function load(){
+  document.getElementById('meta').textContent='Loading…';
+  api('member').then(function(d){S.d=d;render()},function(e){
+    document.getElementById('meta').textContent='';
+    document.getElementById('view').innerHTML='<div class="box"><div class="msg err" style="margin-top:0">'+esc(e.message)+'</div><button class="retry" id="retry">Try again</button></div>';
+  });
+}
+
+document.addEventListener('click',function(e){
+  if(e.target.id==='retry'){document.getElementById('view').innerHTML='<div class="box"><div class="loading"><div class="spin"></div>Loading…</div></div>';load();return}
+  var t=e.target.closest('[data-t]');if(t){S.tab=t.dataset.t;S.msg=null;render();return}
+  if(e.target.id==='f_go')submit();
+  if(e.target.id==='f_change'){S.editMe=true;S.msg=null;render()}
+});
+document.addEventListener('input',function(e){
+  if(e.target.classList&&e.target.classList.contains('f_link')){
+    var n=filledLinks(),el=document.getElementById('lcount');if(el)el.outerHTML=linkCountHtml(n);
+    var b=document.getElementById('f_go');if(b&&!S.busy)b.disabled=n<NEED_PF;
+  }
+});
+document.addEventListener('change',function(e){
+  if(e.target.name==='f_type'){document.querySelectorAll('.types label').forEach(function(l){l.classList.toggle('on',l.contains(e.target))})}
+  if(e.target.id==='fd_pf'){S.feedPf=e.target.value;render()}
+  if(e.target.id==='fd_sort'){S.feedSort=e.target.value;render()}
+});
+load();
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
 <title>THOME Ambassador — Submit</title>
 <!--
   GitHub Pages 참가자 화면 (v1, 2026-12-09) — 앱스 스크립트 Member.html v10을 옮긴 것
