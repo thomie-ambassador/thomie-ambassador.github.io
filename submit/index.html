@@ -10,6 +10,7 @@
   v2: 맨 위 제목 THOME Global Ambassador · 링크 2개(플랫폼 2곳) 이상이어야 제출 · 업로드 날짜 대신 주차 선택
       · 이름 · 전화 뒷자리는 이 기기에 기억 · 해시태그 체크 문구 #THOMIE #THOME_ambassador (@thome_global 선택)
       · My Content에 주차별 미션 완료 표 (미션 · 자율 O/X, 지난 주 미완료는 빨간색)
+      · v2.1: 흰 배경 + 선택하면 핑크 · 주차 Week 1~12 전부 표시
       · My Content는 이 기기에서 본인 확인(제출 성공)된 사람만 보임 · All Content(다른 참가자 영상 · 조회수)는 그대로
   v1 (2026-12-09) — 앱스 스크립트 Member.html v10을 옮긴 것
   위치: thomie-ambassador.github.io 저장소의 submit/index.html → 주소 thomie-ambassador.github.io/submit/
@@ -18,7 +19,7 @@
 -->
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--ink:#1d2330;--sub:#6b7280;--line:#e5e7eb;--acc:#2f3a4a;--hl:#fff1a8;--ok:#2e9d5b;--okbg:#e7f6ec;--err:#d64545;--errbg:#fdecec;--warn:#9a6700;--warnbg:#fff4d6;--me:#eef3ff}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171c;--card:#1d2128;--ink:#e8eaed;--sub:#9aa1ab;--line:#2c313a;--acc:#c9d1dc;--hl:#5a4d10;--okbg:#1c3326;--errbg:#3a1f22;--warn:#e2b84d;--warnbg:#3a3014;--me:#1f2a3d}}
+:root{--bg:#fff;--soft:#faf7f5;--pink:#f6c9d2;--pink2:#e88aa0;--pinkbg:#fdeef1;--acc:#161412;--line:#eadfdc}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:14px}
 .wrap{max-width:760px;margin:0 auto;padding:20px 16px 60px}
@@ -26,20 +27,21 @@ h1{font-size:20px;margin:0 0 4px}
 .meta{color:var(--sub);font-size:12px;margin-bottom:16px}
 .tabs{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap}
 .tab{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:999px;cursor:pointer;font-size:13px}
-.tab.on{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.tab.on{background:var(--pink);color:var(--ink);border-color:var(--pink2);font-weight:700}
 .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
 label{display:block;font-size:12px;color:var(--sub);margin:12px 0 4px}
 label:first-child{margin-top:0}
-input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:16px}
+input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font-size:16px}
 .chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:6px 0;color:var(--ink)}
-.chk input{width:auto;margin-top:2px}
+.chk input{width:auto;margin-top:2px;accent-color:var(--pink2)}
+input:focus,select:focus{outline:2px solid var(--pink);border-color:var(--pink2)}
 button.go{margin-top:16px;width:100%;padding:12px;border:0;border-radius:8px;background:var(--acc);color:var(--bg);font-size:15px;font-weight:700;cursor:pointer}
 button.go:disabled{opacity:.5}
 .msg{margin-top:12px;padding:10px 12px;border-radius:8px;font-size:13px}
 .msg.ok{background:var(--okbg);color:var(--ok)}.msg.err{background:var(--errbg);color:var(--err)}.msg.warn{background:var(--warnbg);color:var(--warn)}
 .hl{background:var(--hl);padding:2px 4px;font-weight:700}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
-.st{background:var(--bg);border-radius:10px;padding:10px;text-align:center}
+.st{background:var(--soft);border-radius:10px;padding:10px;text-align:center}
 .st b{display:block;font-size:20px}.st span{font-size:11px;color:var(--sub)}
 table{width:100%;border-collapse:collapse}
 th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}
@@ -51,20 +53,20 @@ a{color:inherit}
 .row2{display:flex;gap:6px;margin-bottom:10px}
 .row2 select{width:auto}
 .note{font-size:12px;color:var(--sub);margin-top:8px}
-.guide{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.6;margin:14px 0 4px}
+.guide{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.6;margin:14px 0 4px}
 .guide b{color:var(--ink)}
 .links{border:1px solid var(--line);border-radius:10px;padding:4px 12px 12px;margin-top:6px}
 .links label{margin-top:10px}
 .lcount{font-size:12px;margin-top:8px;padding:6px 10px;border-radius:8px}
-.lcount.zero{color:var(--sub);background:var(--bg)}
+.lcount.zero{color:var(--sub);background:var(--soft)}
 .lcount.one{color:var(--warn);background:var(--warnbg)}
 .lcount.two{color:var(--ok);background:var(--okbg)}
 .types{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
-.types label{margin:0;display:block;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;color:var(--ink);font-size:13px;line-height:1.4;background:var(--bg)}
+.types label{margin:0;display:block;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;color:var(--ink);font-size:13px;line-height:1.4;background:#fff}
 .types label b{display:block;font-size:14px}
 .types label span{font-size:11.5px;color:var(--sub)}
 .types input{display:none}
-.types label.on{border-color:var(--acc);outline:1px solid var(--acc);background:var(--card)}
+.types label.on{border-color:var(--pink2);outline:1px solid var(--pink2);background:var(--pinkbg)}
 .loading{display:flex;align-items:center;gap:10px;color:var(--sub);font-size:13px}
 .spin{width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -184,7 +186,7 @@ function render(){
         :'<label>Name</label><select id="f_id">'+memberOpts(S.me)+'</select>'+
          '<label>Last 4 digits of your phone number (asked once on this device)</label><input id="f_p4" inputmode="numeric" maxlength="4" placeholder="1234" value="'+esc(dr.phone4||'')+'">')+
       '<label>This video is</label><div class="types">'+TYPES.map(function(t){return '<label class="'+(dr.type===t[0]?'on':'')+'"><input type="radio" name="f_type" value="'+t[0]+'"'+(dr.type===t[0]?' checked':'')+'><b>'+t[1]+'</b><span>'+t[2]+'</span></label>'}).join('')+'</div>'+
-      '<label>Week</label><select id="f_week">'+(function(){var o='';for(var w=1;w<=cw;w++)o+='<option value="'+w+'"'+(w===+dr.week?' selected':'')+'>Week '+w+' · '+wRange(w)+'</option>';return o})()+'</select>'+
+      '<label>Week</label><select id="f_week">'+(function(){var o='';for(var w=1;w<=WEEKS;w++)o+='<option value="'+w+'"'+(w===+dr.week?' selected':'')+'>Week '+w+' · '+wRange(w)+'</option>';return o})()+'</select>'+
       '<div class="guide"><b>Paste links from at least 2 platforms.</b> Same video, different platforms. Leave the third box empty if you didn\'t post there.</div>'+
       '<div class="links">'+PF.map(function(p){return '<label for="f_'+p[0]+'">'+p[1]+'</label><input id="f_'+p[0]+'" class="f_link" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="'+p[2]+'" value="'+esc(dr.links[p[0]]||'')+'">'}).join('')+
       linkCountHtml(n)+'</div>'+
