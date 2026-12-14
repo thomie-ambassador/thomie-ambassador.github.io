@@ -12,6 +12,8 @@
       · My Content에 주차별 미션 완료 표 (미션 · 자율 O/X, 지난 주 미완료는 빨간색)
       · v2.1: 흰 배경 + 선택하면 핑크 · 주차 Week 1~12 전부 표시
       · My Content는 이 기기에서 본인 확인(제출 성공)된 사람만 보임 · All Content(다른 참가자 영상 · 조회수)는 그대로
+  v2.2 (2026-12-14): All Content 100개 제한 없앰 · 주차별로 묶어서 최신 주차부터 · 주차 고르기(All weeks / Week 1~12)
+      · 같은 주차 안에서는 날짜 → 늦게 제출한 순 · 「Most viewed」 정렬 뺌
   v1 (2026-12-09) — 앱스 스크립트 Member.html v10을 옮긴 것
   위치: thomie-ambassador.github.io 저장소의 submit/index.html → 주소 thomie-ambassador.github.io/submit/
   데이터는 앱스 스크립트 MemberApi.gs(doPost)로 주고받음. 시트 · 검사 · 잠금은 기존 그대로.
@@ -74,6 +76,7 @@ button.retry{margin-top:10px;padding:9px 14px;border:1px solid var(--line);borde
 .wk{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:4px}
 .wtab td,.wtab th{text-align:center}.wtab td:first-child,.wtab th:first-child{text-align:left}
 .wtab .y{color:var(--ok);font-weight:800}.wtab .x{color:var(--err);font-weight:800}.wtab .d{color:var(--sub)}
+.wkhead td{background:var(--soft);font-weight:700;font-size:12px;color:var(--ink)}
 .wtab tr.miss td{background:var(--errbg)}.wtab tr.done td{background:var(--okbg)}
 .badge{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px}
 .badge.done{background:var(--okbg);color:var(--ok)}.badge.miss{background:var(--errbg);color:var(--err)}.badge.now{background:var(--warnbg);color:var(--warn)}.badge.soon{color:var(--sub);border:1px solid var(--line)}
@@ -102,7 +105,7 @@ var TYPES=[['Mission','Weekly mission','The video for this week\'s guideline'],[
 var PF=[['TikTok','TikTok link','https://www.tiktok.com/@you/video/...'],
         ['Instagram','Instagram Reels link','https://www.instagram.com/reel/...'],
         ['YouTube','YouTube Shorts link','https://www.youtube.com/shorts/...']];
-var S={d:null,tab:'Submit',me:'',p4:'',feedPf:'All',feedSort:'Latest',msg:null,draft:null,busy:false,editMe:false};
+var S={d:null,tab:'Submit',me:'',p4:'',feedPf:'All',feedWeek:'All',msg:null,draft:null,busy:false,editMe:false};
 try{S.me=localStorage.getItem('amb_me')||'';S.p4=localStorage.getItem('amb_p4')||''}catch(e){}
 
 // 앱스 스크립트 호출. text/plain으로 보내야 브라우저 사전 확인(CORS preflight) 없이 통과함
@@ -218,13 +221,25 @@ function render(){
     }
     h+='</div>';
   }else if(S.tab==='All Content'){
-    var list=D.ups.filter(function(x){return S.feedPf==='All'||x[1]===S.feedPf});
-    list=list.slice().sort(S.feedSort==='Latest'?function(a,b){return a[3]<b[3]?1:-1}:function(a,b){return b[4]-a[4]}).slice(0,100);
-    h='<div class="row2"><select id="fd_pf">'+['All','TikTok','Instagram','YouTube'].map(function(p){return '<option'+(p===S.feedPf?' selected':'')+'>'+p+'</option>'}).join('')+'</select>'+
-      '<select id="fd_sort">'+['Latest','Most viewed'].map(function(p){return '<option'+(p===S.feedSort?' selected':'')+'>'+p+'</option>'}).join('')+'</select></div>'+
+    // v2.2: 제한 없이 전부. 주차별로 묶고 최신 주차부터. 같은 주차 안에서는 날짜 → 늦게 제출한 순 (시트 줄 순서 = 제출 순서)
+    var list=D.ups.map(function(x,i){return {x:x,i:i,w:weekOf(x[3])}}).filter(function(o){
+      return (S.feedPf==='All'||o.x[1]===S.feedPf)&&(S.feedWeek==='All'||String(o.w)===S.feedWeek)});
+    list.sort(function(a,b){return b.w-a.w||(a.x[3]<b.x[3]?1:a.x[3]>b.x[3]?-1:0)||b.i-a.i});
+    var wkOpts='<option value="All"'+(S.feedWeek==='All'?' selected':'')+'>All weeks</option>';
+    for(var w=WEEKS;w>=1;w--)wkOpts+='<option value="'+w+'"'+(String(w)===S.feedWeek?' selected':'')+'>Week '+w+' · '+wRange(w)+'</option>';
+    var rows='',lastW=null;
+    list.forEach(function(o){
+      if(o.w!==lastW){lastW=o.w;
+        var cnt=list.filter(function(q){return q.w===o.w}).length;
+        rows+='<tr class="wkhead"><td colspan="5">'+(o.w>=1&&o.w<=WEEKS?'Week '+o.w+' · '+wRange(o.w):'Before Week 1')+' · '+cnt+' link'+(cnt>1?'s':'')+'</td></tr>'}
+      var x=o.x;
+      rows+='<tr'+(x[0]===S.me?' class="me"':'')+'><td>'+esc(x[3])+'</td><td>'+esc(nameOf(x[0]))+'</td><td class="hide-m"><span class="pill">'+esc(x[1])+'</span></td><td class="n">'+fmt(x[4])+'</td><td><a href="'+esc(safeUrl(x[2]))+'" target="_blank" rel="noopener">View</a></td></tr>';
+    });
+    h='<div class="row2"><select id="fd_week">'+wkOpts+'</select>'+
+      '<select id="fd_pf">'+['All','TikTok','Instagram','YouTube'].map(function(p){return '<option value="'+p+'"'+(p===S.feedPf?' selected':'')+'>'+(p==='All'?'All platforms':p)+'</option>'}).join('')+'</select></div>'+
       '<div class="box"><table><tr><th>Date</th><th>Name</th><th class="hide-m">Platform</th><th class="n">Views</th><th>Link</th></tr>'+
-      (list.length?list.map(function(x){return '<tr'+(x[0]===S.me?' class="me"':'')+'><td>'+esc(x[3])+'</td><td>'+esc(nameOf(x[0]))+'</td><td class="hide-m"><span class="pill">'+esc(x[1])+'</span></td><td class="n">'+fmt(x[4])+'</td><td><a href="'+esc(safeUrl(x[2]))+'" target="_blank" rel="noopener">View</a></td></tr>'}).join(''):'<tr><td colspan="5">No videos yet.</td></tr>')+
-      '</table><div class="note">Showing up to 100 links</div></div>';
+      (rows||'<tr><td colspan="5">No videos yet.</td></tr>')+
+      '</table><div class="note">'+list.length+' link'+(list.length===1?'':'s')+'</div></div>';
   }
   v.innerHTML=h;
 }
@@ -282,7 +297,7 @@ document.addEventListener('input',function(e){
 document.addEventListener('change',function(e){
   if(e.target.name==='f_type'){document.querySelectorAll('.types label').forEach(function(l){l.classList.toggle('on',l.contains(e.target))})}
   if(e.target.id==='fd_pf'){S.feedPf=e.target.value;render()}
-  if(e.target.id==='fd_sort'){S.feedSort=e.target.value;render()}
+  if(e.target.id==='fd_week'){S.feedWeek=e.target.value;render()}
 });
 load();
 </script>
